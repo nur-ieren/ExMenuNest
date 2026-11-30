@@ -1,5 +1,5 @@
 #if UNITY_EDITOR
-// 配置場所: Assets/nur_ieren/ExpressionMenuRelinker/ExpressionMenuRelinker.cs
+// 配置場所: Assets/nur_ieren/ExRelinker/ExRelinker.cs
 // Editorフォルダ・asmdefに依存せず、#if UNITY_EDITOR のみで動作します。
 // VRC SDKの型にも依存しないため、SDKのバージョン差異で壊れません。
 using System.Collections.Generic;
@@ -7,9 +7,9 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace nur_ieren.ExpressionMenuRelinker
+namespace nur_ieren.ExRelinker
 {
-    public class ExpressionMenuRelinkerWindow : EditorWindow
+    public class ExRelinkerWindow : EditorWindow
     {
         private class Entry
         {
@@ -29,10 +29,10 @@ namespace nur_ieren.ExpressionMenuRelinker
         private bool scanned;
         private int destMenuCount;
 
-        [MenuItem("nur_ieren/ExpressionMenu 参照付け替え")]
+        [MenuItem("nur_ieren/ExRelinker")]
         private static void Open()
         {
-            var w = GetWindow<ExpressionMenuRelinkerWindow>("ExpressionMenu 参照付け替え");
+            var w = GetWindow<ExRelinkerWindow>("ExRelinker");
             w.minSize = new Vector2(480, 360);
             w.Show();
         }
@@ -211,7 +211,7 @@ namespace nur_ieren.ExpressionMenuRelinker
                     var menu = AssetDatabase.LoadMainAssetAtPath(group.Key);
                     if (menu == null) continue;
 
-                    Undo.RecordObject(menu, "ExpressionMenu 参照付け替え");
+                    Undo.RecordObject(menu, "ExRelinker");
                     var so = new SerializedObject(menu);
                     var controls = so.FindProperty("controls");
 
@@ -235,7 +235,7 @@ namespace nur_ieren.ExpressionMenuRelinker
             }
 
             AssetDatabase.SaveAssets();
-            Debug.Log($"[nur_ieren] ExpressionMenu参照付け替え: {done} 件を付け替えました。");
+            Debug.Log($"[nur_ieren] ExRelinker: {done} 件を付け替えました。");
 
             Scan(GetFolderPath(sourceFolder), GetFolderPath(destFolder));
         }
