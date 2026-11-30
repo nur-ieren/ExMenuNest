@@ -21,6 +21,8 @@ namespace nur_ieren.ExRelinker
             public bool selected = true;
         }
 
+        private const string LangPrefKey = "nur_ieren.ExRelinker.Language";
+
         private DefaultAsset sourceFolder;
         private DefaultAsset destFolder;
         private readonly List<Entry> entries = new List<Entry>();
@@ -28,6 +30,7 @@ namespace nur_ieren.ExRelinker
         private Vector2 scroll;
         private bool scanned;
         private int destMenuCount;
+        private bool isJapanese;
 
         [MenuItem("nur_ieren/ExRelinker")]
         private static void Open()
@@ -37,17 +40,45 @@ namespace nur_ieren.ExRelinker
             w.Show();
         }
 
+        private void OnEnable()
+        {
+            isJapanese = EditorPrefs.GetBool(LangPrefKey, Application.systemLanguage == SystemLanguage.Japanese);
+        }
+
+        private string L(string ja, string en)
+        {
+            return isJapanese ? ja : en;
+        }
+
+        private void DrawLanguageToggle()
+        {
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.FlexibleSpace();
+            bool en = GUILayout.Toggle(!isJapanese, "EN", EditorStyles.miniButtonLeft, GUILayout.Width(36));
+            bool jp = GUILayout.Toggle(isJapanese, "JP", EditorStyles.miniButtonRight, GUILayout.Width(36));
+            EditorGUILayout.EndHorizontal();
+
+            bool newJapanese = isJapanese;
+            if (en && isJapanese) newJapanese = false;
+            else if (jp && !isJapanese) newJapanese = true;
+
+            if (newJapanese != isJapanese)
+            {
+                isJapanese = newJapanese;
+                EditorPrefs.SetBool(LangPrefKey, isJapanese);
+                GUI.FocusControl(null);
+            }
+        }
+
         private void OnGUI()
         {
-            EditorGUILayout.HelpBox(
-                "コピー先フォルダ内のExpressionMenuが、コピー元フォルダ内のMenuを参照している場合に、" +
-                "コピー先フォルダ内の同じ相対パス(なければ同名)のMenuへ付け替えます。\n" +
-                "コピー元を空欄にすると、「コピー先フォルダ外を参照していて、コピー先内に同名Menuが1つだけある」参照を対象にします。",
-                MessageType.Info);
+            DrawLanguageToggle();
 
             EditorGUI.BeginChangeCheck();
-            sourceFolder = (DefaultAsset)EditorGUILayout.ObjectField("コピー元フォルダ (任意)", sourceFolder, typeof(DefaultAsset), false);
-            destFolder = (DefaultAsset)EditorGUILayout.ObjectField("コピー先フォルダ", destFolder, typeof(DefaultAsset), false);
+            sourceFolder = (DefaultAsset)EditorGUILayout.ObjectField(
+                L("コピー元フォルダ (任意)", "Source Folder (optional)"), sourceFolder, typeof(DefaultAsset), false);
+            destFolder = (DefaultAsset)EditorGUILayout.ObjectField(
+                L("コピー先フォルダ", "Destination Folder"), destFolder, typeof(DefaultAsset), false);
             if (EditorGUI.EndChangeCheck())
             {
                 scanned = false;
@@ -59,24 +90,26 @@ namespace nur_ieren.ExRelinker
             string dstPath = GetFolderPath(destFolder);
 
             if (sourceFolder != null && srcPath == null)
-                EditorGUILayout.HelpBox("コピー元にはフォルダを指定してください。", MessageType.Warning);
+                EditorGUILayout.HelpBox(L("コピー元にはフォルダを指定してください。", "Please specify a folder as the source."), MessageType.Warning);
             if (destFolder != null && dstPath == null)
-                EditorGUILayout.HelpBox("コピー先にはフォルダを指定してください。", MessageType.Warning);
+                EditorGUILayout.HelpBox(L("コピー先にはフォルダを指定してください。", "Please specify a folder as the destination."), MessageType.Warning);
             if (srcPath != null && dstPath != null && srcPath == dstPath)
-                EditorGUILayout.HelpBox("コピー元とコピー先が同じです。", MessageType.Warning);
+                EditorGUILayout.HelpBox(L("コピー元とコピー先が同じです。", "The source and destination are the same."), MessageType.Warning);
 
             bool canScan = dstPath != null && (sourceFolder == null || srcPath != null) && srcPath != dstPath;
 
             using (new EditorGUI.DisabledScope(!canScan))
             {
-                if (GUILayout.Button("スキャン", GUILayout.Height(26)))
+                if (GUILayout.Button(L("スキャン", "Scan"), GUILayout.Height(26)))
                     Scan(srcPath, dstPath);
             }
 
             if (!scanned) return;
 
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField($"コピー先のMenu数: {destMenuCount} / 付け替え対象: {entries.Count} / 未解決: {unresolved.Count}");
+            EditorGUILayout.LabelField(isJapanese
+                ? $"コピー先のMenu数: {destMenuCount} / 付け替え対象: {entries.Count} / 未解決: {unresolved.Count}"
+                : $"Menus in destination: {destMenuCount} / To relink: {entries.Count} / Unresolved: {unresolved.Count}");
 
             scroll = EditorGUILayout.BeginScrollView(scroll);
             foreach (var e in entries)
@@ -85,8 +118,8 @@ namespace nur_ieren.ExRelinker
                 e.selected = EditorGUILayout.ToggleLeft(
                     $"{System.IO.Path.GetFileName(e.menuPath)}  >  [{e.controlIndex}] {e.controlName}", e.selected);
                 EditorGUI.indentLevel++;
-                EditorGUILayout.LabelField("現在", e.oldPath, EditorStyles.miniLabel);
-                EditorGUILayout.LabelField("変更後", e.newPath, EditorStyles.miniLabel);
+                EditorGUILayout.LabelField(L("現在", "Current"), e.oldPath, EditorStyles.miniLabel);
+                EditorGUILayout.LabelField(L("変更後", "New"), e.newPath, EditorStyles.miniLabel);
                 EditorGUI.indentLevel--;
                 EditorGUILayout.EndVertical();
             }
@@ -94,7 +127,9 @@ namespace nur_ieren.ExRelinker
             if (unresolved.Count > 0)
             {
                 EditorGUILayout.Space();
-                EditorGUILayout.LabelField("未解決 (コピー先に対応するMenuが見つからない)", EditorStyles.boldLabel);
+                EditorGUILayout.LabelField(
+                    L("未解決 (コピー先に対応するMenuが見つからない)", "Unresolved (no matching Menu in destination)"),
+                    EditorStyles.boldLabel);
                 foreach (var u in unresolved)
                     EditorGUILayout.LabelField(u, EditorStyles.miniLabel);
             }
@@ -102,7 +137,7 @@ namespace nur_ieren.ExRelinker
 
             using (new EditorGUI.DisabledScope(!entries.Any(x => x.selected)))
             {
-                if (GUILayout.Button("付け替え実行", GUILayout.Height(30)))
+                if (GUILayout.Button(L("付け替え実行", "Apply"), GUILayout.Height(30)))
                     Apply();
             }
         }
@@ -235,7 +270,9 @@ namespace nur_ieren.ExRelinker
             }
 
             AssetDatabase.SaveAssets();
-            Debug.Log($"[nur_ieren] ExRelinker: {done} 件を付け替えました。");
+            Debug.Log(isJapanese
+                ? $"[nur_ieren] ExRelinker: {done} 件を付け替えました。"
+                : $"[nur_ieren] ExRelinker: Relinked {done} reference(s).");
 
             Scan(GetFolderPath(sourceFolder), GetFolderPath(destFolder));
         }
