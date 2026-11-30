@@ -8,10 +8,8 @@
 
 ## 動作環境
 
-- Unity 2022.3.22f1(開発に使用しているバージョン)
+- Unity 2022.3.22f1
 - VRChat SDK3 Avatars(`VRCExpressionsMenu`)
-
-VRC SDKの型を直接参照していないので、SDKのバージョン差異の影響を受けません。
 
 ## 導入
 
@@ -20,8 +18,6 @@ VRC SDKの型を直接参照していないので、SDKのバージョン差異�
 ```
 Assets/nur_ieren/ExRelinker/ExRelinker.cs
 ```
-
-`Editor` フォルダやasmdefは不要です。ファイル全体を `#if UNITY_EDITOR` で囲んであります。
 
 ## 使い方
 
@@ -46,6 +42,10 @@ Assets/nur_ieren/ExRelinker/ExRelinker.cs
 
 ## 注意事項
 
+- 付け替えはUndo(Ctrl+Z)で元に戻せます。
+- 処理対象はSubMenu参照のみです。ExpressionParametersやアイコンのテクスチャは変更しません。
+- 初めて使うときは、コピー先フォルダのバックアップを取ってから実行すると安心です。
+
 ## 作者
 
 - nur_ieren
@@ -55,6 +55,4 @@ Assets/nur_ieren/ExRelinker/ExRelinker.cs
 
 このプロジェクトはMIT Licenseのもとで公開されています。詳細は `LICENSE` ファイルを参照してください。
 
-[MIT License](https://opensource.org/license/mit)- 付け替えはUndo(Ctrl+Z)で元に戻せます。
-- 処理対象はSubMenu参照のみです。ExpressionParametersやアイコンのテクスチャは変更しません。
-- 初めて使うときは、コピー先フォルダのバックアップを取ってから実行すると安心です。
+[MIT License](https://opensource.org/license/mit)
