@@ -1,15 +1,17 @@
 #if UNITY_EDITOR
-// 配置場所: Assets/nur_ieren/ExRelinker/ExRelinker.cs
-// Editorフォルダ・asmdefに依存せず、#if UNITY_EDITOR のみで動作します。
+// 配置場所: Assets/nur_ieren/ExMenuNest/ExMenuNest.cs
+// Assets/Editor には依存せず、このファイル1つだけで動作します(asmdef不要)。
+// 全体を #if UNITY_EDITOR で囲んでいるため、ビルドには影響しません。
 // VRC SDKの型にも依存しないため、SDKのバージョン差異で壊れません。
+// 動作確認バージョン: Unity 6000.0.67f1
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace nur_ieren.ExRelinker
+namespace nur_ieren.ExMenuNest
 {
-    public class ExRelinkerWindow : EditorWindow
+    public class ExMenuNestWindow : EditorWindow
     {
         private class Entry
         {
@@ -21,7 +23,7 @@ namespace nur_ieren.ExRelinker
             public bool selected = true;
         }
 
-        private const string LangPrefKey = "nur_ieren.ExRelinker.Language";
+        private const string LangPrefKey = "nur_ieren.ExMenuNest.Language";
 
         private DefaultAsset sourceFolder;
         private DefaultAsset destFolder;
@@ -32,10 +34,10 @@ namespace nur_ieren.ExRelinker
         private int destMenuCount;
         private bool isJapanese;
 
-        [MenuItem("nur_ieren/ExRelinker")]
+        [MenuItem("nur_ieren/ExMenuNest")]
         private static void Open()
         {
-            var w = GetWindow<ExRelinkerWindow>("ExRelinker");
+            var w = GetWindow<ExMenuNestWindow>("ExMenuNest");
             w.minSize = new Vector2(480, 360);
             w.Show();
         }
@@ -238,6 +240,12 @@ namespace nur_ieren.ExRelinker
         private void Apply()
         {
             int done = 0;
+
+            // 複数Menuの変更を1回のUndoでまとめて戻せるようにグループ化する
+            Undo.IncrementCurrentGroup();
+            Undo.SetCurrentGroupName("ExMenuNest");
+            int undoGroup = Undo.GetCurrentGroup();
+
             try
             {
                 AssetDatabase.StartAssetEditing();
@@ -246,7 +254,7 @@ namespace nur_ieren.ExRelinker
                     var menu = AssetDatabase.LoadMainAssetAtPath(group.Key);
                     if (menu == null) continue;
 
-                    Undo.RecordObject(menu, "ExRelinker");
+                    Undo.RecordObject(menu, "ExMenuNest");
                     var so = new SerializedObject(menu);
                     var controls = so.FindProperty("controls");
 
@@ -269,10 +277,12 @@ namespace nur_ieren.ExRelinker
                 AssetDatabase.StopAssetEditing();
             }
 
+            Undo.CollapseUndoOperations(undoGroup);
+
             AssetDatabase.SaveAssets();
             Debug.Log(isJapanese
-                ? $"[nur_ieren] ExRelinker: {done} 件を付け替えました。"
-                : $"[nur_ieren] ExRelinker: Relinked {done} reference(s).");
+                ? $"[nur_ieren] ExMenuNest: {done} 件を付け替えました。"
+                : $"[nur_ieren] ExMenuNest: Relinked {done} reference(s).");
 
             Scan(GetFolderPath(sourceFolder), GetFolderPath(destFolder));
         }
