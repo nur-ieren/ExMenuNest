@@ -1,4 +1,4 @@
-# ExRelinker
+# ExMenuNest
 
 [日本語](README.ja.md)
 
@@ -18,14 +18,14 @@ The tool does not depend on VRC SDK types directly, so it is not affected by SDK
 Place the script at:
 
 ```
-Assets/nur_ieren/ExRelinker/ExRelinker.cs
+Assets/nur_ieren/ExMenuNest/ExMenuNest.cs
 ```
 
 It does not need an `Editor` folder or an asmdef. The whole file is wrapped in `#if UNITY_EDITOR`.
 
 ## Usage
 
-1. Open **nur_ieren → ExRelinker** from the top menu bar.
+1. Open **nur_ieren → ExMenuNest** from the top menu bar.
 2. Set the **destination folder** (the copied folder).
 3. Optionally set the **source folder** (the original folder).
 4. Click **Scan** to list the references that will be changed.
