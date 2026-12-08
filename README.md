@@ -26,8 +26,8 @@ It does not need an `Editor` folder or an asmdef. The whole file is wrapped in `
 ## Usage
 
 1. Open **nur_ieren → ExMenuNest** from the top menu bar.
-2. Set the **destination folder** (the copied folder).
-3. Optionally set the **source folder** (the original folder).
+2. Optionally set the **source folder** (the original folder).
+3. Set the **destination folder** (the copied folder). Menus in its subfolders are included.
 4. Click **Scan** to list the references that will be changed.
 5. Review the list (you can uncheck individual items), then click **Apply**.
 
@@ -42,12 +42,13 @@ The tool checks every SubMenu reference of every ExpressionMenu in the destinati
 | Specified | References pointing into the source folder | Same relative path in the destination folder. If none, a file name that is unique in the destination folder |
 | Empty | References pointing outside the destination folder | A file name that is unique in the destination folder |
 
-When a source folder is specified, references with no matching menu in the destination are listed as **unresolved**.
+When a source folder is specified, references with no matching menu in the destination are listed as **unresolved**. When no source folder is specified, references without a unique file name match are left as they are and are not listed.
 
 ## Notes
 
 - Changes can be undone with Undo (Ctrl+Z).
 - Only SubMenu references are processed. ExpressionParameters and icon textures are not touched.
+- The apply step writes to the control positions found at scan time. If you edit the menu assets after scanning, scan again before applying.
 - Back up the destination folder before the first use.
 
 ## Author
@@ -64,4 +65,4 @@ This project is distributed under the [PolyForm Noncommercial License 1.0.0](htt
 - When redistributing this software, you must include a copy of the license terms (or the URL above) and the following `Required Notice` line.
 - This is a source-available license, not an open-source license as defined by the Open Source Initiative (OSI).
 
-`Required Notice: Copyright (c) 2026 vor_ges and nur_ieren`
+`Required Notice: Copyright (C) 2026 vor_ges and nur_ieren`
