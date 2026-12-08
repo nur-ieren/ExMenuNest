@@ -246,6 +246,8 @@ namespace nur_ieren.ExMenuNest
             Undo.SetCurrentGroupName("ExMenuNest");
             int undoGroup = Undo.GetCurrentGroup();
 
+            int skippedStale = 0;
+
             try
             {
                 AssetDatabase.StartAssetEditing();
@@ -257,6 +259,7 @@ namespace nur_ieren.ExMenuNest
                     Undo.RecordObject(menu, "ExMenuNest");
                     var so = new SerializedObject(menu);
                     var controls = so.FindProperty("controls");
+                    if (controls == null || !controls.isArray) continue;
 
                     foreach (var e in group)
                     {
@@ -264,6 +267,17 @@ namespace nur_ieren.ExMenuNest
                         var sub = controls.GetArrayElementAtIndex(e.controlIndex).FindPropertyRelative("subMenu");
                         var target = AssetDatabase.LoadMainAssetAtPath(e.newPath);
                         if (sub == null || target == null) continue;
+
+                        // スキャン後に編集されていたら、意図しない上書きを避けるためスキップする
+                        string currentPath = sub.objectReferenceValue != null
+                            ? AssetDatabase.GetAssetPath(sub.objectReferenceValue)
+                            : null;
+                        if (currentPath != e.oldPath)
+                        {
+                            skippedStale++;
+                            continue;
+                        }
+
                         sub.objectReferenceValue = target;
                         done++;
                     }
@@ -281,8 +295,8 @@ namespace nur_ieren.ExMenuNest
 
             AssetDatabase.SaveAssets();
             Debug.Log(isJapanese
-                ? $"[nur_ieren] ExMenuNest: {done} 件を付け替えました。"
-                : $"[nur_ieren] ExMenuNest: Relinked {done} reference(s).");
+                ? $"[nur_ieren] ExMenuNest: {done} 件を付け替えました。" + (skippedStale > 0 ? $"（スキャン後に変更されていたため {skippedStale} 件をスキップ）" : "")
+                : $"[nur_ieren] ExMenuNest: Relinked {done} reference(s)." + (skippedStale > 0 ? $" (skipped {skippedStale} changed since scan)" : ""));
 
             Scan(GetFolderPath(sourceFolder), GetFolderPath(destFolder));
         }

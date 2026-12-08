@@ -8,10 +8,10 @@ When you duplicate a folder of nearly identical ExpressionMenus for a new avatar
 
 ## Requirements
 
-- Unity 2022.3.22f1 (the version this tool was developed with)
+- Unity 6000.0.67f1
 - VRChat SDK3 Avatars (`VRCExpressionsMenu`)
 
-The tool does not depend on VRC SDK types directly, so it is not affected by SDK version differences.
+The tool does not reference VRC SDK types directly. It does, however, rely on the type name `VRCExpressionsMenu` and on the serialized property names `controls` and `subMenu`. If a future SDK version renames those, the tool will need an update.
 
 ## Installation
 

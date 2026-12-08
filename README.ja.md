@@ -8,8 +8,9 @@
 
 ## 動作環境
 
-- Unity 2022.3.22f1
-- VRChat SDK3 Avatars(`VRCExpressionsMenu`)
+- Unity 6000.0.67f1
+- VRChat SDK3 Avatars（`VRCExpressionsMenu`）
+
 
 ## 導入
 
