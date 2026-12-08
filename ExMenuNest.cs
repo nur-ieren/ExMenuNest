@@ -34,7 +34,7 @@ namespace nur_ieren.ExMenuNest
         private int destMenuCount;
         private bool isJapanese;
 
-        [MenuItem("nur_ieren/ExMenuNest")]
+        [MenuItem("nur_ieren/ExMenuNest", false, 1040)]
         private static void Open()
         {
             var w = GetWindow<ExMenuNestWindow>("ExMenuNest");
