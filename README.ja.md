@@ -1,4 +1,4 @@
-# ExRelinker
+# ExMenuNest
 
 [English](README.md)
 
@@ -16,12 +16,12 @@
 次の場所にスクリプトを配置してください。
 
 ```
-Assets/nur_ieren/ExRelinker/ExRelinker.cs
+Assets/nur_ieren/ExMenuNest/ExMenuNest.cs
 ```
 
 ## 使い方
 
-1. 上部メニューの **nur_ieren → ExRelinker** を開きます。
+1. 上部メニューの **nur_ieren → ExMenuNest** を開きます。
 2. **コピー先フォルダ**を指定します。
 3. **コピー元フォルダ**も指定します(任意)。
 4. 「スキャン」を押すと、付け替え対象が一覧に表示されます。
