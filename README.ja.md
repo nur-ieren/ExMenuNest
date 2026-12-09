@@ -9,17 +9,10 @@
 - Unity 6000.0.67f1
 - VRChat SDK3 Avatars（`VRCExpressionsMenu`）
 
-## 導入
-
-次の場所にスクリプトを配置してください。
-
-```
-Assets/nur_ieren/ExMenuNest/ExMenuNest.cs
-```
-
 ## 使い方
 
-1. 上部メニューの **nur_ieren → ExMenuNest** を開きます。
+1. このリポジトリのファイルをUnityプロジェクト内の `Assets/nur_ieren/ExMenuNest` に配置してください。
+2. 上部メニューの **nur_ieren → ExMenuNest** を開きます。
 3. **コピー先フォルダ**と、任意で**コピー元フォルダ**を指定します。サブフォルダ内のMenuも対象に含まれます。
 4. 「スキャン」を押すと、付け替え対象が一覧に表示されます。
 5. 内容を確認して、「付け替え実行」を押します。
