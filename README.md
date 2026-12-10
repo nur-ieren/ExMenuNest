@@ -32,8 +32,12 @@ When a source folder is specified, references with no matching menu in the desti
 ## Notes
 
 - Only SubMenu references are processed. ExpressionParameters and icon textures are not touched.
-- The apply step changes the control positions found during scanning.
+- Entries whose checkbox is cleared are excluded from the apply step.
+- Before applying, the tool rechecks each control's current SubMenu reference. Entries whose current reference differs from the scan-time reference are skipped, and the skipped count is logged. Entries whose Menu asset was deleted or whose control count decreased after scanning are also skipped and logged.
 - If you edit Menu assets after scanning, scan again before applying.
+- Changes are grouped into a single Undo operation, so they can be reverted with Ctrl+Z.
+- The UI language can be switched between EN and JP with the toggle at the top of the window, and the selection is saved in EditorPrefs.
+- The tool does not directly reference VRC SDK types, but it depends on the type name `VRCExpressionsMenu` and the serialized property names `controls`, `subMenu`, and `name`. If the SDK renames these, the tool will need to be updated.
 
 ## Author
 

@@ -2,7 +2,9 @@
 // 配置場所: Assets/nur_ieren/ExMenuNest/ExMenuNest.cs
 // Assets/Editor には依存せず、このファイル1つだけで動作します(asmdef不要)。
 // 全体を #if UNITY_EDITOR で囲んでいるため、ビルドには影響しません。
-// VRC SDKの型にも依存しないため、SDKのバージョン差異で壊れません。
+// VRC SDKの型を直接参照しませんが、型名 VRCExpressionsMenu と
+// シリアライズプロパティ名 controls / subMenu / name に依存します。
+// これらが改名された場合は更新が必要です。
 // 動作確認バージョン: Unity 6000.0.67f1
 using System.Collections.Generic;
 using System.Linq;
@@ -247,6 +249,7 @@ namespace nur_ieren.ExMenuNest
             int undoGroup = Undo.GetCurrentGroup();
 
             int skippedStale = 0;
+            int skippedMissing = 0;
 
             try
             {
@@ -254,19 +257,35 @@ namespace nur_ieren.ExMenuNest
                 foreach (var group in entries.Where(e => e.selected).GroupBy(e => e.menuPath))
                 {
                     var menu = AssetDatabase.LoadMainAssetAtPath(group.Key);
-                    if (menu == null) continue;
+                    if (menu == null)
+                    {
+                        skippedMissing += group.Count();
+                        continue;
+                    }
 
                     Undo.RecordObject(menu, "ExMenuNest");
                     var so = new SerializedObject(menu);
                     var controls = so.FindProperty("controls");
-                    if (controls == null || !controls.isArray) continue;
+                    if (controls == null || !controls.isArray)
+                    {
+                        skippedMissing += group.Count();
+                        continue;
+                    }
 
                     foreach (var e in group)
                     {
-                        if (e.controlIndex >= controls.arraySize) continue;
+                        if (e.controlIndex >= controls.arraySize)
+                        {
+                            skippedMissing++;
+                            continue;
+                        }
                         var sub = controls.GetArrayElementAtIndex(e.controlIndex).FindPropertyRelative("subMenu");
                         var target = AssetDatabase.LoadMainAssetAtPath(e.newPath);
-                        if (sub == null || target == null) continue;
+                        if (sub == null || target == null)
+                        {
+                            skippedMissing++;
+                            continue;
+                        }
 
                         // スキャン後に編集されていたら、意図しない上書きを避けるためスキップする
                         string currentPath = sub.objectReferenceValue != null
@@ -294,9 +313,19 @@ namespace nur_ieren.ExMenuNest
             Undo.CollapseUndoOperations(undoGroup);
 
             AssetDatabase.SaveAssets();
+            string staleSkipLog = skippedStale > 0
+                ? (isJapanese
+                    ? $"（スキャン後に変更されていたため {skippedStale} 件をスキップ）"
+                    : $" (skipped {skippedStale} changed since scan)")
+                : "";
+            string missingSkipLog = skippedMissing > 0
+                ? (isJapanese
+                    ? $"（Menuアセットまたは対象コントロールが見つからない、またはコントロール数が減っていたため {skippedMissing} 件をスキップ）"
+                    : $" (skipped {skippedMissing} whose Menu asset or target control could not be found, or whose control count had decreased)")
+                : "";
             Debug.Log(isJapanese
-                ? $"[nur_ieren] ExMenuNest: {done} 件を付け替えました。" + (skippedStale > 0 ? $"（スキャン後に変更されていたため {skippedStale} 件をスキップ）" : "")
-                : $"[nur_ieren] ExMenuNest: Relinked {done} reference(s)." + (skippedStale > 0 ? $" (skipped {skippedStale} changed since scan)" : ""));
+                ? $"[nur_ieren] ExMenuNest: {done} 件を付け替えました。" + staleSkipLog + missingSkipLog
+                : $"[nur_ieren] ExMenuNest: Relinked {done} reference(s)." + staleSkipLog + missingSkipLog);
 
             Scan(GetFolderPath(sourceFolder), GetFolderPath(destFolder));
         }
