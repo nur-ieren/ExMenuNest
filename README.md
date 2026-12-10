@@ -11,10 +11,11 @@ A Unity editor tool that instantly re-points VRChat ExpressionMenu SubMenu refer
 
 ## Usage
 
-1. Open **nur_ieren → ExMenuNest** from the top menu bar.
-2. Specify the **destination folder** and optionally the **source folder**. Menus in subfolders are included.
-3. Click **Scan** to list the references that will be changed.
-4. Review the list and click **Apply**.
+1. Copy the files in this repository to `Assets/nur_ieren/ExMenuNest` in your Unity project.
+2. Open **nur_ieren → ExMenuNest** from the top menu bar.
+3. Specify the **destination folder** and optionally the **source folder**. Menus in subfolders are included.
+4. Click **Scan** to list the references that will be changed.
+5. Review the list and click **Apply**.
 
 After applying, the tool rescans automatically. When the target count reaches 0, you are done.
 
